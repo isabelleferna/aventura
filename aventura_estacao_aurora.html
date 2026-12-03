@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estação Aurora | Uma aventura misteriosa</title>
+<style>
+:root{--night:#10182b;--panel:#1a2740;--panel2:#243553;--text:#f2f5ff;--muted:#b3bfd4;--violet:#c7b5ff;--mint:#9ce5cf;--edge:#ffffff20}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3e4778 0,transparent 48%),var(--night);color:var(--text);font:16px/1.65 system-ui,Segoe UI,sans-serif}
+main{width:min(850px,calc(100% - 30px));margin:0 auto;padding:35px 0 55px}
+header{text-align:center;margin-bottom:24px}.eyebrow{color:var(--violet);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,62px);line-height:1.02;letter-spacing:-2px;margin:12px 0}
+.subtitle{color:var(--muted);max-width:620px;margin:auto}
+.sky{height:190px;margin:25px 0;border:1px solid var(--edge);border-radius:20px;background:linear-gradient(180deg,#18254a,#423f70 65%,#c18a9a);position:relative;overflow:hidden}
+.sky:before{content:"";position:absolute;width:95px;height:95px;border-radius:50%;background:#f3d8bd;right:17%;top:28px;box-shadow:0 0 50px #f3d8bd88}
+.sky:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-65px;height:145px;background:#17233b;transform:rotate(-4deg);border-radius:50%}
+.sky span{position:absolute;z-index:1;left:18px;bottom:16px;background:#111a2acc;padding:6px 10px;border-radius:8px;font-size:12px;letter-spacing:1px}
+.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:21px;padding:clamp(20px,4vw,32px);box-shadow:0 22px 55px #0004}
+.status{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-bottom:16px}
+.status strong{color:var(--mint)}h2{font-size:25px;line-height:1.25;margin:0 0 12px}
+.story{white-space:pre-line;color:#e3e9f5;margin:0 0 22px}
+.question{color:var(--violet);font-weight:800;margin:0 0 12px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{padding:15px;border:1px solid var(--edge);border-radius:13px;background:#ffffff08;color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:.16s}
+.choice:hover{border-color:var(--violet);background:#c7b5ff12;transform:translateY(-1px)}
+.choice b{display:block}.choice small{color:var(--muted)}
+.feedback{margin-top:17px;border:1px solid #9ce5cf55;background:#9ce5cf12;color:#d8fff2;border-radius:12px;padding:12px 14px}
+.controls{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.controls button,.restart{border:1px solid var(--edge);background:transparent;color:var(--muted);border-radius:10px;padding:10px 15px;font:inherit;cursor:pointer}
+.controls button:disabled{opacity:.3;cursor:not-allowed}
+.ending{text-align:center}.symbol{font-size:42px}.ending p{color:var(--muted)}
+.restart{background:var(--violet);color:#20183b;border:0;font-weight:800;margin-top:10px}
+.hidden{display:none!important}footer{text-align:center;color:#8390a8;font-size:12px;margin-top:22px}
+@media(max-width:600px){.choices{grid-template-columns:1fr}.sky{height:150px}.controls button{flex:1}}
+@media print{body{background:white;color:#111}.panel{background:white;color:#111;box-shadow:none}.story,.subtitle,.ending p{color:#333}.sky,footer,.controls{display:none}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Uma história de escolhas</div><h1>Estação Aurora</h1><p class="subtitle">Uma mensagem interrompe o silêncio de uma estação espacial. Suas decisões vão revelar o que aconteceu com a tripulação.</p></header>
+<div class="sky" role="img" aria-label="Céu noturno de uma estação espacial ao pôr do sol"><span>ARQUIVO 07 • SINAL DESCONHECIDO</span></div>
+<section class="panel" aria-live="polite">
+<div class="status"><span id="chapter">Registro 1 de 5</span><strong id="progress">Missão iniciada</strong></div>
+<div id="game"><h2 id="title"></h2><p class="story" id="story"></p><p class="question">Qual será sua decisão?</p><div class="choices" id="choices"></div><div class="feedback hidden" id="feedback"></div></div>
+<div class="ending hidden" id="ending"><div class="symbol">✦</div><h2 id="endTitle"></h2><p id="endText"></p><p><b>Fim da transmissão.</b> A aventura pode começar novamente com outras escolhas.</p><button class="restart" id="playAgain">Jogar novamente</button></div>
+<div class="controls"><button id="back" disabled>← Cena anterior</button><button id="reset">Reiniciar história ↻</button></div>
+</section>
+<footer>Projeto escolar • Aventura interativa em HTML, CSS e JavaScript</footer>
+</main>
+<script>
+const scenes={
+ dock:{n:1,title:"Uma estação sem resposta",story:"No ano de 2189, você faz parte de uma pequena equipe enviada à Estação Aurora, que parou de transmitir há três dias. Ao entrar, encontra as luzes de emergência acesas e um painel exibindo uma única frase: “Não desliguem o núcleo”.\\n\\nDo corredor chegam dois sinais: um ruído vindo da sala de controle e uma luz piscando no laboratório.",choices:[
+ {label:"Ir à sala de controle",detail:"Investigar o ruído e os monitores.",next:"control",msg:"Você segue o ruído e encontra um terminal ainda ligado."},
+ {label:"Entrar no laboratório",detail:"Descobrir por que a luz está piscando.",next:"lab",msg:"No laboratório, uma pequena máquina repete um sinal luminoso."}]},
+ control:{n:2,title:"O terminal incompleto",story:"O terminal mostra o registro da última equipe. Parte dos dados foi apagada, mas uma mensagem aparece: “A estação está segura enquanto o núcleo permanecer estável”. Há também um mapa dos setores e um canal de áudio com interferência.",choices:[
+ {label:"Restaurar o mapa",detail:"Tentar localizar os setores ativos.",next:"archive",msg:"O mapa revela um arquivo de emergência no setor central."},
+ {label:"Ouvir o canal de áudio",detail:"Procurar uma mensagem da tripulação.",next:"signal",msg:"Entre os ruídos, você identifica uma sequência de números."}]},
+ lab:{n:2,title:"O laboratório silencioso",story:"A máquina luminosa é um pequeno robô de manutenção. Ele projeta um holograma: a equipe deixou uma sequência de símbolos antes de desaparecer. O robô parece esperar que você escolha o que fazer com a informação.",choices:[
+ {label:"Registrar os símbolos",detail:"Guardar a pista para analisar depois.",next:"archive",msg:"Os símbolos ficam salvos no seu diário digital."},
+ {label:"Seguir o robô",detail:"Deixar que ele indique o caminho.",next:"signal",msg:"O robô conduz você até uma sala onde o sinal fica mais forte."}]},
+ archive:{n:3,title:"O arquivo de emergência",story:"O arquivo contém o diário da comandante. Ela explica que uma tempestade espacial afetou os sensores e que a tripulação foi para o módulo de comunicação. Para chegar lá, será preciso atravessar o corredor central, onde o sistema de gravidade está instável.",choices:[
+ {label:"Consultar o manual da estação",detail:"Entender o funcionamento antes de seguir.",next:"core",msg:"O manual mostra uma rota de manutenção segura."},
+ {label:"Pedir orientação ao robô",detail:"Usar a ajuda da máquina de manutenção.",next:"core",msg:"O robô compartilha uma rota alternativa até o núcleo."}]},
+ signal:{n:3,title:"A mensagem escondida",story:"A sequência de números é uma coordenada interna da estação. Ao inserir os dados no painel, você recebe uma mensagem curta da comandante: “Estamos no módulo de comunicação. Precisamos que alguém reinicie o transmissor, mas não interrompa a energia do núcleo”.",choices:[
+ {label:"Verificar a energia primeiro",detail:"Conferir se o núcleo está estável.",next:"core",msg:"Os indicadores confirmam que o núcleo continua funcionando."},
+ {label:"Abrir o mapa do módulo",detail:"Planejar o trajeto até a comunicação.",next:"core",msg:"O mapa mostra uma passagem que evita os setores danificados."}]},
+ core:{n:4,title:"O coração da estação",story:"Você chega ao núcleo. O painel apresenta duas tarefas possíveis: estabilizar a energia ou preparar o transmissor. Uma mensagem no visor lembra que as duas ações são importantes, mas precisam ser feitas com atenção.",choices:[
+ {label:"Estabilizar o núcleo",detail:"Garantir que a estação continue funcionando.",next:"transmitter",msg:"A energia fica estável e os sistemas voltam a responder."},
+ {label:"Preparar o transmissor",detail:"Organizar o envio de uma mensagem.",next:"transmitter",msg:"O transmissor fica pronto para enviar um sinal assim que houver energia estável."}]},
+ transmitter:{n:5,title:"A última decisão",story:"O transmissor está pronto e o núcleo permanece estável. Você consegue abrir comunicação com a comandante. Ela pede que envie um relatório para a base terrestre. Você pode compartilhar todos os registros ou enviar apenas um aviso breve para pedir ajuda.",choices:[
+ {label:"Enviar o relatório completo",detail:"Compartilhar as descobertas e os registros.",next:"complete",msg:"A base recebe os dados e identifica a causa da falha."},
+ {label:"Enviar um pedido de ajuda",detail:"Priorizar o contato com a equipe.",next:"rescue",msg:"A base confirma o sinal e organiza o apoio à estação."}]},
+ complete:{n:5,end:true,title:"Missão Aurora concluída",text:"Com os registros completos, a equipe na Terra entende o que aconteceu e consegue orientar a tripulação. A comandante agradece sua atenção aos detalhes. Você retorna com uma descoberta importante: informação compartilhada pode resolver problemas que pareciam impossíveis."},
+ rescue:{n:5,end:true,title:"Uma equipe reunida",text:"O pedido de ajuda chega à base e a comunicação é restabelecida. A tripulação está bem e a estação permanece ativa. Você aprende que, em uma situação desconhecida, manter a calma e pedir apoio também são decisões importantes."}
+};
+let current="dock",history=[];
+const $=id=>document.getElementById(id);
+function render(){
+ const s=scenes[current];$("chapter").textContent=s.end?"Conclusão":`Registro ${s.n} de 5`;$("progress").textContent=s.end?"Transmissão encerrada":"Escolha seu próximo passo";
+ $("game").classList.toggle("hidden",!!s.end);$("ending").classList.toggle("hidden",!s.end);$("back").disabled=history.length===0;
+ if(s.end){$("endTitle").textContent=s.title;$("endText").textContent=s.text;return}
+ $("title").textContent=s.title;$("story").textContent=s.story;$("feedback").classList.add("hidden");$("choices").innerHTML="";
+ s.choices.forEach(c=>{let b=document.createElement("button");b.className="choice";b.innerHTML=`<b>${c.label}</b><small>${c.detail}</small>`;b.onclick=()=>{history.push(current);$("feedback").textContent=c.msg;$("feedback").classList.remove("hidden");$("choices").querySelectorAll("button").forEach(x=>x.disabled=true);setTimeout(()=>{current=c.next;render()},450)};$("choices").append(b)});
+}
+function restart(){current="dock";history=[];render()}
+$("back").onclick=()=>{if(history.length){current=history.pop();render()}};$("reset").onclick=restart;$("playAgain").onclick=restart;render();
+</script>
+</body></html>
